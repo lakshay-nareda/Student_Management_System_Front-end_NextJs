@@ -164,10 +164,10 @@ export default function AddMarksPage() {
               {...register("exam_type", { required: "Exam type is required" })}
               className="text-black w-full p-2 border rounded bg-white"
             >
-              <option value="Final">Final Exam</option>
-              <option value="Midterm">Midterm</option>
-              <option value="Quiz">Quiz</option>
-              <option value="Assignment">Assignment</option>
+              <option value="">Select Exam type</option>
+              <option value="final">Final Exam</option>
+              <option value="midterm">Midterm</option>
+              <option value="quiz">Quiz</option>
             </select>
           </div>
 

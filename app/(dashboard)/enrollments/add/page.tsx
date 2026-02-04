@@ -17,32 +17,33 @@ interface EnrollmentForm {
   status: string;
 }
 
+interface Student {
+  student_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+interface Course {
+  course_id: string;
+  name: string;
+  credits: string;
+}
+
 export default function AddEnrollmentPage() {
   const router = useRouter();
 
-  // ✅ Default Values set ki hain taaki API ko undefined data na mile
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<EnrollmentForm>({
     defaultValues: {
-      enrolled_on: new Date().toISOString().split("T")[0], // "2024-05-20" format
+      enrolled_on: new Date().toISOString().split("T")[0],
       status: "active",
     },
   });
-  interface Student {
-    student_id: string;
-    first_name: string;
-    last_name: string;
-    email: string;
-  }
 
-  interface Course {
-    course_id: string;
-    name: string;
-    credits: string;
-  }
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const [students, setStudents] = useState<Student[]>([]);
@@ -67,15 +68,13 @@ export default function AddEnrollmentPage() {
     fetchData();
   }, []);
 
-  // 2️⃣ Submit Logic - Sends exact data backend wants
+  // 2️⃣ Submit Logic
   const onSubmit = async (data: EnrollmentForm) => {
     setLoading(true);
-    console.log("Sending Payload:", data); // Check console for debugging
+    console.log("Sending Payload:", data);
 
     try {
-      // ✅ API CALL: POST /enrollments
       await api.post("/enrollments", data);
-
       toast.success("Student Enrolled Successfully!");
       setTimeout(() => router.push("/enrollments"), 1000);
     } catch (error: unknown) {
@@ -99,7 +98,7 @@ export default function AddEnrollmentPage() {
       <div className="flex items-center gap-4 mb-6">
         <Link
           href="/enrollments"
-          className="p-2 bg-black rounded shadow hover:bg-gray-50"
+          className="p-2 bg-black rounded shadow hover:bg-gray-800 text-white"
         >
           <ArrowLeft size={20} />
         </Link>
@@ -110,12 +109,12 @@ export default function AddEnrollmentPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Student Select */}
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-white">
               Select Student
             </label>
             <select
               {...register("student_id", { required: "Student is required" })}
-              className="text-black w-full p-2 border rounded bg-white"
+              className="w-full p-2 border rounded bg-white text-black"
             >
               <option value="">-- Choose Student --</option>
               {students.map((s) => (
@@ -128,12 +127,12 @@ export default function AddEnrollmentPage() {
 
           {/* Course Select */}
           <div>
-            <label className="text-black block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-white">
               Select Course
             </label>
             <select
               {...register("course_id", { required: "Course is required" })}
-              className="text-black w-full p-2 border rounded bg-white"
+              className="w-full p-2 border rounded bg-white text-black"
             >
               <option value="">-- Choose Course --</option>
               {courses.map((c) => (
@@ -144,24 +143,28 @@ export default function AddEnrollmentPage() {
             </select>
           </div>
 
-          {/* Date Picker */}
+          {/* Date Picker (Fixed) */}
           <div>
-            <label className=" text-black block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-white">
               Enrollment Date
             </label>
             <input
               type="date"
               {...register("enrolled_on")}
-              className="w-full p-2 border rounded"
+              // ✅ Fix applied here:
+              className="w-full p-2 border rounded bg-white text-black cursor-pointer"
+              onClick={(e) => e.currentTarget.showPicker()}
             />
           </div>
 
           {/* Status Select */}
           <div>
-            <label className="block text-sm font-medium mb-1">Status</label>
+            <label className="block text-sm font-medium mb-1 text-white">
+              Status
+            </label>
             <select
               {...register("status")}
-              className="text-black w-full p-2 border rounded bg-white"
+              className="w-full p-2 border rounded bg-white text-black"
             >
               <option value="active">Active</option>
               <option value="completed">Completed</option>

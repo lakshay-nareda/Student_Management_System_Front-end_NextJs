@@ -51,7 +51,7 @@ export default function AddCoursePage() {
         >
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="text-2xl font-bold">Add New Course</h1>
+        <h1 className="text-black text-2xl font-bold">Add New Course</h1>
       </div>
 
       <div className="bg-black p-6 rounded-lg shadow">
@@ -78,7 +78,7 @@ export default function AddCoursePage() {
               type="text" // Backend DTO mein ye string hai
               {...register("credits", { required: "Credits are required" })}
               className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
-              placeholder="e.g. 4"
+              placeholder="e.g. Rahul"
             />
             {errors.credits && (
               <p className="text-red-500 text-xs mt-1">

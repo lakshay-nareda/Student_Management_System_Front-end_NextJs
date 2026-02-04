@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import api from '@/lib/axios';
-import { Edit, Trash2, Eye, Plus, Search, BookOpen } from 'lucide-react';
-import toast, { Toaster } from 'react-hot-toast';
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import api from "@/lib/axios";
+import { Edit, Trash2, Eye, Plus, Search, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
 
 // Backend DTO Interface
 interface Course {
@@ -16,33 +16,44 @@ interface Course {
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPage] = useState(1);
+  const limit = 2;
 
   const fetchCourses = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get(`/courses?search=${search}&limit=100`);
+      const { data } = await api.get(
+        `/courses?search=${search}&page=${page}&limit=${limit}`,
+      );
       setCourses(data.data);
+      setTotalPage(data.meta.last_page);
     } catch (error) {
-      toast.error('Failed to load courses');
+      toast.error("Failed to load courses");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchCourses();
+    setPage(1);
   }, [search]);
 
+  useEffect(() => {
+    fetchCourses();
+  }, [page, search]);
+
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this course?')) return;
+    if (!confirm("Are you sure you want to delete this course?")) return;
     try {
       await api.delete(`/courses/${id}`);
-      toast.success('Course deleted');
+      toast.success("Course deleted");
       fetchCourses();
     } catch (error) {
-      toast.error('Failed to delete course');
+      toast.error("Failed to delete course");
     }
   };
 
@@ -50,11 +61,11 @@ export default function CoursesPage() {
     <div>
       <Toaster />
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <BookOpen className="text-blue-600" /> Courses Management
+        <h1 className="text-black text-2xl font-bold flex items-center gap-2">
+          <BookOpen className="text-black" /> Courses Management
         </h1>
-        <Link 
-          href="/courses/add" 
+        <Link
+          href="/courses/add"
           className="bg-blue-600 text-white px-4 py-2 rounded flex items-center gap-2 hover:bg-blue-700"
         >
           <Plus size={18} /> Add New Course
@@ -64,10 +75,10 @@ export default function CoursesPage() {
       {/* Search */}
       <div className="bg-white p-4 rounded shadow mb-4 flex gap-2 items-center">
         <Search className="text-gray-400" />
-        <input 
+        <input
           type="text"
           placeholder="Search courses..."
-          className="w-full outline-none"
+          className="text-black w-full outline-none"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -86,23 +97,47 @@ export default function CoursesPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={4} className="p-4 text-center">Loading...</td></tr>
+              <tr>
+                <td colSpan={4} className="p-4 text-center">
+                  Loading...
+                </td>
+              </tr>
             ) : courses.length === 0 ? (
-              <tr><td colSpan={4} className="p-4 text-center">No courses found</td></tr>
+              <tr>
+                <td colSpan={4} className="p-4 text-center">
+                  No courses found
+                </td>
+              </tr>
             ) : (
               courses.map((course) => (
-                <tr key={course.course_id} className="hover:bg-gray-50 border-b last:border-0">
+                <tr
+                  key={course.course_id}
+                  className="hover:bg-gray-50 border-b last:border-0"
+                >
                   <td className="p-4 font-medium text-black">{course.name}</td>
-                  <td className="p-4 text-gray-600 truncate max-w-xs">{course.description}</td>
-                  <td className="p-4 text-gray-800 font-semibold">{course.credits}</td>
+                  <td className="p-4 text-gray-600 truncate max-w-xs">
+                    {course.description}
+                  </td>
+                  <td className="p-4 text-gray-800 font-semibold">
+                    {course.credits}
+                  </td>
                   <td className="p-4 flex justify-center gap-2">
-                    <Link href={`/courses/${course.course_id}`} className="p-2 text-gray-600 hover:text-blue-600">
+                    <Link
+                      href={`/courses/${course.course_id}`}
+                      className="p-2 text-gray-600 hover:text-blue-600"
+                    >
                       <Eye size={18} />
                     </Link>
-                    <Link href={`/courses/${course.course_id}/edit`} className="p-2 text-gray-600 hover:text-yellow-600">
+                    <Link
+                      href={`/courses/${course.course_id}/edit`}
+                      className="p-2 text-gray-600 hover:text-yellow-600"
+                    >
                       <Edit size={18} />
                     </Link>
-                    <button onClick={() => handleDelete(course.course_id)} className="p-2 text-gray-600 hover:text-red-600">
+                    <button
+                      onClick={() => handleDelete(course.course_id)}
+                      className="p-2 text-gray-600 hover:text-red-600"
+                    >
                       <Trash2 size={18} />
                     </button>
                   </td>
@@ -112,6 +147,33 @@ export default function CoursesPage() {
           </tbody>
         </table>
       </div>
+
+      {!loading && courses.length > 0 && (
+        <div className="flex justify-between items-center mt-4 bg-white p-4 rounded shadow">
+          <span className="text-gray-600 text-sm">
+            Page <span className="font-bold text-black">{page}</span> of{" "}
+            {totalPages}
+          </span>
+
+          <div className="flex gap-2">
+            <button
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+              className="p-2 border rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-black"
+            >
+              <ChevronLeft size={20} />
+            </button>
+
+            <button
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+              className="p-2 border rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-black"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
